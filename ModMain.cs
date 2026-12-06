@@ -5,6 +5,7 @@ namespace SC2Expansion{
     public class ModMain:MelonMod{
         public static Dictionary<string,SC2Tower>TowerTypes=new();
         //public static Dictionary<string,SC2Map>MapTypes=new();
+		public static Dictionary<string,SC2MainMenu>MenuTypes=new();
         public static Dictionary<string,Il2CppSystem.Type>ComponentList=new();
         public static AbilityModel BlankAbilityModel;
         private static MelonLogger.Instance _mllog;
@@ -54,6 +55,9 @@ namespace SC2Expansion{
                                 //MapTypes.Add(content.Name,(SC2Map)content);
                                 Log("Maps are not supported");
                                 break;*/
+							case Type menu when menu==typeof(SC2MainMenu):
+								MenuTypes.Add(content.Name,(SC2MainMenu)content);
+								break;
                         }
 					}catch(Exception ex){
                         Log("Resources in "+((MelonInfoAttribute)assembly.GetCustomAttribute(typeof(MelonInfoAttribute))).Name);
@@ -87,7 +91,7 @@ namespace SC2Expansion{
             model.sound7=model.sound;
             model.sound8=model.sound;
         }
-        public static void SetSounds(TowerModel model,string id,bool place,bool select,bool upgrade,bool sameSound){
+        public static void SetSounds(TowerModel model,string id,bool place,bool select,bool upgrade,bool sameSound,bool allSame){
             if(place){
                 CreateSoundOnTowerPlaceModel csontpm=model.behaviors.GetModel<CreateSoundOnTowerPlaceModel>();
                 string sound=id+new System.Random().Next(1,10);
@@ -114,14 +118,25 @@ namespace SC2Expansion{
             if(select){
                 CreateSoundOnSelectedModel csosm=model.behaviors.GetModel<CreateSoundOnSelectedModel>();
                 if(sameSound){
-                    csosm.sound1=new(id+"1",new(id+"1"));
-                    csosm.sound2=new(id+"2",new(id+"2"));
-                    csosm.sound3=new(id+"3",new(id+"3"));
-                    csosm.sound4=new(id+"4",new(id+"4"));
-                    csosm.sound5=new(id+"5",new(id+"5"));
-                    csosm.sound6=new(id+"6",new(id+"6"));
-                    csosm.altSound1=new(id+"7",new(id+"7"));
-                    csosm.altSound2=new(id+"8",new(id+"8"));
+                    if(allSame){
+                        csosm.sound1=new(id+"1",new(id+"1"));
+                        csosm.sound2=csosm.sound1;
+                        csosm.sound3=csosm.sound1;
+                        csosm.sound4=csosm.sound1;
+                        csosm.sound5=csosm.sound1;
+                        csosm.sound6=csosm.sound1;
+                        csosm.altSound1=csosm.sound1;
+                        csosm.altSound2=csosm.sound1;
+                    }else{
+                        csosm.sound1=new(id+"1",new(id+"1"));
+                        csosm.sound2=new(id+"2",new(id+"2"));
+                        csosm.sound3=new(id+"3",new(id+"3"));
+                        csosm.sound4=new(id+"4",new(id+"4"));
+                        csosm.sound5=new(id+"5",new(id+"5"));
+                        csosm.sound6=new(id+"6",new(id+"6"));
+                        csosm.altSound1=new(id+"7",new(id+"7"));
+                        csosm.altSound2=new(id+"8",new(id+"8"));
+                    }
                 }else{
                     csosm.sound1=new(id+"Select1",new(id+"Select1"));
                     csosm.sound2=new(id+"Select2",new(id+"Select2"));
@@ -136,15 +151,27 @@ namespace SC2Expansion{
             if(upgrade){
                 CreateSoundOnUpgradeModel csoum=model.behaviors.GetModel<CreateSoundOnUpgradeModel>();
                 if(sameSound){
-                    csoum.sound=new(id+"1",new(id+"1"));
-                    csoum.sound1=new(id+"2",new(id+"2"));
-                    csoum.sound2=new(id+"3",new(id+"3"));
-                    csoum.sound3=new(id+"4",new(id+"4"));
-                    csoum.sound4=new(id+"5",new(id+"5"));
-                    csoum.sound5=new(id+"6",new(id+"6"));
-                    csoum.sound6=new(id+"7",new(id+"7"));
-                    csoum.sound7=new(id+"8",new(id+"8"));
-                    csoum.sound8=new(id+"9",new(id+"9"));
+                    if(allSame){
+                        csoum.sound=new(id+"1",new(id+"1"));
+                        csoum.sound1=csoum.sound;
+                        csoum.sound2=csoum.sound;
+                        csoum.sound3=csoum.sound;
+                        csoum.sound4=csoum.sound;
+                        csoum.sound5=csoum.sound;
+                        csoum.sound6=csoum.sound;
+                        csoum.sound7=csoum.sound;
+                        csoum.sound8=csoum.sound;
+                    }else{
+                        csoum.sound=new(id+"1",new(id+"1"));
+                        csoum.sound1=new(id+"2",new(id+"2"));
+                        csoum.sound2=new(id+"3",new(id+"3"));
+                        csoum.sound3=new(id+"4",new(id+"4"));
+                        csoum.sound4=new(id+"5",new(id+"5"));
+                        csoum.sound5=new(id+"6",new(id+"6"));
+                        csoum.sound6=new(id+"7",new(id+"7"));
+                        csoum.sound7=new(id+"8",new(id+"8"));
+                        csoum.sound8=new(id+"9",new(id+"9"));
+                    }
                 }else{
                     csoum.sound=new(id+"Upgrade1",new(id+"Upgrade1"));
                     csoum.sound1=new(id+"Upgrade2",new(id+"Upgrade2"));
@@ -211,9 +238,6 @@ namespace SC2Expansion{
                     Log("Attempting to get available assets");
                     foreach(string asset in bundle.GetAllAssetNames()){
                         Log(asset);
-                        if(assetToLoad==asset){
-                            Log("Asset is in the bundle");
-                        }
                     }
                 }catch{
                     Log("Bundle is null");
